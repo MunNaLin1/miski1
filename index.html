@@ -1,0 +1,322 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#fff4f0">
+<title>Миски 🐾</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #fff7f3;
+  color: #493b3b;
+  font-family: -apple-system, BlinkMacSystemFont, "Arial", sans-serif;
+}
+
+.app {
+  max-width: 480px;
+  margin: auto;
+  padding: 25px 20px 40px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: 800;
+  color: #8d6969;
+}
+
+.cat {
+  font-size: 48px;
+}
+
+.greeting {
+  margin-top: 24px;
+  background: #ffe4df;
+  border-radius: 25px;
+  padding: 23px;
+}
+
+.greeting h1 {
+  font-size: 27px;
+  margin: 0 0 8px;
+}
+
+.greeting p {
+  margin: 0;
+  color: #876e6e;
+  line-height: 1.5;
+}
+
+.date {
+  margin-top: 22px;
+  color: #a58a89;
+  font-size: 14px;
+}
+
+.section-title {
+  font-size: 20px;
+  margin: 25px 0 14px;
+}
+
+.task {
+  background: white;
+  border-radius: 23px;
+  padding: 20px;
+  margin-bottom: 15px;
+  box-shadow: 0 5px 20px #795b5b0b;
+}
+
+.task-top {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.emoji {
+  font-size: 38px;
+}
+
+.task h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.task small {
+  color: #a58a89;
+}
+
+.status {
+  margin: 18px 0;
+  color: #9c7777;
+  font-size: 14px;
+}
+
+button {
+  border: none;
+  border-radius: 15px;
+  width: 100%;
+  padding: 15px;
+  background: #f3b5ae;
+  color: #563d3d;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button.done {
+  background: #dcebdc;
+  color: #507453;
+}
+
+.history {
+  background: white;
+  border-radius: 23px;
+  padding: 20px;
+  margin-top: 25px;
+}
+
+.history h2 {
+  margin-top: 0;
+  font-size: 19px;
+}
+
+.history-item {
+  padding: 12px 0;
+  border-bottom: 1px solid #f4eeee;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.empty {
+  color: #aa9696;
+  font-size: 14px;
+}
+
+.footer {
+  text-align: center;
+  margin-top: 28px;
+  color: #b49b9b;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <header class="header">
+    <div class="logo">🐾 Миски</div>
+    <div class="cat">🐈</div>
+  </header>
+
+  <section class="greeting">
+    <h1>Привет, хозяин! 💗</h1>
+    <p>Твой пушистый друг рассчитывает на тебя. Давай позаботимся о его мисочках!</p>
+  </section>
+
+  <div class="date" id="today"></div>
+
+  <h2 class="section-title">Уход на сегодня ✨</h2>
+
+  <section class="task">
+    <div class="task-top">
+      <div class="emoji">💧</div>
+      <div>
+        <h2>Свежая вода</h2>
+        <small>Менять каждый день</small>
+      </div>
+    </div>
+    <div class="status" id="waterStatus"></div>
+    <button id="waterButton" onclick="completeTask('water')">
+      Поменять воду 💦
+    </button>
+  </section>
+
+  <section class="task">
+    <div class="task-top">
+      <div class="emoji">🥣</div>
+      <div>
+        <h2>Миска для еды</h2>
+        <small>Мыть каждый день</small>
+      </div>
+    </div>
+    <div class="status" id="foodStatus"></div>
+    <button id="foodButton" onclick="completeTask('food')">
+      Помыть миску 🧼
+    </button>
+  </section>
+
+  <section class="history">
+    <h2>📖 История ухода</h2>
+    <div id="historyList">
+      <p class="empty">Здесь появятся твои выполненные дела.</p>
+    </div>
+  </section>
+
+  <div class="footer">
+    Сделано с любовью к пушистым друзьям ❤️
+  </div>
+
+</div>
+
+<script>
+const STORAGE_KEY = "miski_app_data";
+
+function getData() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch {
+    return {};
+  }
+}
+
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function todayKey() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function completeTask(type) {
+  const data = getData();
+  const today = todayKey();
+
+  if (!data[today]) data[today] = {};
+
+  if (data[today][type]) return;
+
+  data[today][type] = new Date().toISOString();
+  saveData(data);
+  render();
+}
+
+function render() {
+  const data = getData();
+  const today = todayKey();
+  const tasks = data[today] || {};
+
+  document.getElementById("today").textContent =
+    new Date().toLocaleDateString("ru-RU", {
+      weekday: "long",
+      day: "numeric",
+      month: "long"
+    });
+
+  updateTask("water", tasks.water, "waterStatus", "waterButton",
+    "Вода уже свежая! Ты молодец ❤️",
+    "Поменять воду 💦");
+
+  updateTask("food", tasks.food, "foodStatus", "foodButton",
+    "Миска чистая! Отличная работа ❤️",
+    "Помыть миску 🧼");
+
+  renderHistory(data);
+}
+
+function updateTask(type, completed, statusId, buttonId, message, buttonText) {
+  const status = document.getElementById(statusId);
+  const button = document.getElementById(buttonId);
+
+  if (completed) {
+    status.textContent = message;
+    button.textContent = "✓ Выполнено";
+    button.classList.add("done");
+  } else {
+    status.textContent = "Пока не выполнено";
+    button.textContent = buttonText;
+    button.classList.remove("done");
+  }
+}
+
+function renderHistory(data) {
+  const list = document.getElementById("historyList");
+
+  const days = Object.keys(data).sort().reverse().slice(0, 30);
+
+  const items = [];
+
+  days.forEach(day => {
+    const date = new Date(day + "T12:00:00").toLocaleDateString("ru-RU", {
+      day: "numeric",
+      month: "long"
+    });
+
+    if (data[day].water) {
+      items.push(`<div class="history-item">
+        💧 ${date} — Вода заменена
+      </div>`);
+    }
+
+    if (data[day].food) {
+      items.push(`<div class="history-item">
+        🥣 ${date} — Миска вымыта
+      </div>`);
+    }
+  });
+
+  list.innerHTML = items.length
+    ? items.join("")
+    : '<p class="empty">Здесь появятся твои выполненные дела.</p>';
+}
+
+render();
+</script>
+</body>
+</html>
