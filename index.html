@@ -27,6 +27,7 @@ h1{font-size:25px;margin:0 0 8px}
 button{border:0;border-radius:14px;padding:14px;width:100%;background:#f3b5ae;color:#563d3d;font-size:15px;font-weight:700;cursor:pointer}
 button.done{background:#dcebdc;color:#507453}
 button.undo{background:#f4e9e5;color:#8b6660}
+button:disabled{opacity:.6;cursor:wait}
 .tabs{display:flex;gap:9px;margin:24px 0}
 .tabs button{background:#f3e8e4;color:#876e6e;padding:12px 8px}
 .tabs button.active{background:#eeb7ae;color:#573e3e}
@@ -120,8 +121,22 @@ input[type=time]{width:100%;padding:12px;border:1px solid #eadbd7;border-radius:
   </div>
 
   <button onclick="saveSettings()">Сохранить настройки 💗</button>
+
+  <div style="margin-top:22px">
+   <h2>🔔 Push-уведомления</h2>
+   <p class="empty" style="line-height:1.5">
+    Подключи уведомления, чтобы приложение могло получать сообщения, даже когда оно закрыто.
+   </p>
+   <button id="pushButton" onclick="enablePush()" style="background:#dcebdc;color:#507453">
+    🔔 Включить уведомления
+   </button>
+   <p id="pushStatus" class="empty" style="line-height:1.5">
+    Уведомления пока не подключены
+   </p>
+  </div>
+
   <div class="note">
-   💡 В этой версии расписание сохраняется на телефоне. Приложение покажет напоминание при открытии, если установленное время уже наступило. Для уведомлений, которые приходят даже при закрытом приложении, следующим этапом подключим iPhone Web Push.
+   💡 Время напоминаний сохраняется на телефоне. Подключение push регистрирует устройство в Supabase. Серверное расписание отправки уведомлений настроим следующим этапом.
   </div>
  </section>
 </main>
@@ -133,27 +148,36 @@ input[type=time]{width:100%;padding:12px;border:1px solid #eadbd7;border-radius:
 const KEY = "miski_app_data";
 const SETTINGS = "miski_app_settings";
 
+const SUPABASE_URL = "https://usegrohmzvzsqydaqtch.supabase.co";
+const SUPABASE_KEY = "sb_publishable_f2XL-aT__xmvqUWDU6PY9A_WNklKZkt";
+const VAPID_PUBLIC_KEY = "BJZ0yR8mLoYmPxOtEJ9fW9kQjUX7pPwJthT2wFOD73VXzEDNaj-w99Ehc6-6MDx4ywShaW68kFZX_7gotqpIRfE";
+
 function getData(){
  try{return JSON.parse(localStorage.getItem(KEY))||{}}
  catch{return {}}
 }
+
 function saveData(data){
  localStorage.setItem(KEY,JSON.stringify(data));
 }
+
 function todayKey(){
  const d=new Date();
  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
+
 function getSettings(){
+ const defaults={
+  waterEnabled:true,waterTime:"09:00",
+  foodEnabled:true,foodTime:"20:00"
+ };
  try{
-  return JSON.parse(localStorage.getItem(SETTINGS))||{
-   waterEnabled:true,waterTime:"09:00",
-   foodEnabled:true,foodTime:"20:00"
-  };
+  return {...defaults,...JSON.parse(localStorage.getItem(SETTINGS)||"{}")};
  }catch{
-  return {waterEnabled:true,waterTime:"09:00",foodEnabled:true,foodTime:"20:00"};
+  return defaults;
  }
 }
+
 function completeTask(type){
  const data=getData(),today=todayKey();
  if(!data[today])data[today]={};
@@ -162,6 +186,7 @@ function completeTask(type){
  saveData(data);
  render();
 }
+
 function undoTask(type){
  const data=getData(),today=todayKey();
  if(data[today]){
@@ -171,6 +196,7 @@ function undoTask(type){
  saveData(data);
  render();
 }
+
 function updateTask(type,completed,statusId,buttonId,doneText,actionText){
  const status=document.getElementById(statusId);
  const button=document.getElementById(buttonId);
@@ -186,29 +212,36 @@ function updateTask(type,completed,statusId,buttonId,doneText,actionText){
   button.onclick=()=>completeTask(type);
  }
 }
+
 function render(){
  const data=getData(),today=todayKey(),tasks=data[today]||{};
  document.getElementById("today").textContent=
- new Date().toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
+ new Date().toLocaleDateString("ru-RU",{
+  weekday:"long",day:"numeric",month:"long"
+ });
  updateTask("water",tasks.water,"waterStatus","waterButton",
- "Вода уже свежая! Ты молодец ❤️","Поменять воду 💦");
+  "Вода уже свежая! Ты молодец ❤️","Поменять воду 💦");
  updateTask("food",tasks.food,"foodStatus","foodButton",
- "Миска чистая! Отличная работа ❤️","Помыть миску 🧼");
+  "Миска чистая! Отличная работа ❤️","Помыть миску 🧼");
  renderHistory(data);
  renderReminderSummary();
  checkReminders();
 }
+
 function renderHistory(data){
  const list=document.getElementById("historyList");
  const days=Object.keys(data).sort().reverse().slice(0,60);
  let items=[];
  days.forEach(day=>{
-  const date=new Date(day+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"});
+  const date=new Date(day+"T12:00:00").toLocaleDateString("ru-RU",{
+   day:"numeric",month:"long",year:"numeric"
+  });
   if(data[day].water)items.push(`<div class="history-item">💧 ${date} — Вода заменена</div>`);
   if(data[day].food)items.push(`<div class="history-item">🥣 ${date} — Миска вымыта</div>`);
  });
  list.innerHTML=items.length?items.join(""):'<p class="empty">Пока нет выполненных действий.</p>';
 }
+
 function showPage(page){
  ["home","history","settings"].forEach(p=>{
   document.getElementById(p+"Page").classList.toggle("hidden",p!==page);
@@ -216,6 +249,7 @@ function showPage(page){
  });
  if(page==="settings")loadSettings();
 }
+
 function loadSettings(){
  const s=getSettings();
  document.getElementById("waterEnabled").checked=s.waterEnabled;
@@ -223,50 +257,143 @@ function loadSettings(){
  document.getElementById("foodEnabled").checked=s.foodEnabled;
  document.getElementById("foodTime").value=s.foodTime;
 }
+
 function saveSettings(){
  const s={
   waterEnabled:document.getElementById("waterEnabled").checked,
   waterTime:document.getElementById("waterTime").value,
   foodEnabled:document.getElementById("foodEnabled").checked,
-  foodTime:document.getElementById("foodTime").value
+  foodTime:document.getElementById("foodTime").value,
+  timezone:Intl.DateTimeFormat().resolvedOptions().timeZone
  };
  localStorage.setItem(SETTINGS,JSON.stringify(s));
  renderReminderSummary();
  alert("Настройки сохранены! 💗");
 }
+
 function renderReminderSummary(){
  const s=getSettings();
  const lines=[];
  if(s.waterEnabled)lines.push("💧 Вода — "+s.waterTime);
  if(s.foodEnabled)lines.push("🥣 Мойка миски — "+s.foodTime);
  document.getElementById("reminderSummary").textContent=
- lines.length?lines.join(" · "):"Напоминания выключены";
+  lines.length?lines.join(" · "):"Напоминания выключены";
 }
+
 function checkReminders(){
  const s=getSettings(),data=getData(),today=todayKey();
  const tasks=data[today]||{};
  const now=new Date();
- const current=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+ const current=String(now.getHours()).padStart(2,"0")+":"+
+  String(now.getMinutes()).padStart(2,"0");
  const due=[];
  if(s.waterEnabled&&!tasks.water&&current>=s.waterTime)due.push("💧 Пора поменять воду!");
  if(s.foodEnabled&&!tasks.food&&current>=s.foodTime)due.push("🥣 Пора помыть миску!");
+ const old=document.getElementById("dueNotice");
  if(due.length){
   document.title="Пора позаботиться о мисках 🐾";
-  const old=document.getElementById("dueNotice");
   if(old)old.remove();
   const notice=document.createElement("div");
   notice.id="dueNotice";
   notice.className="note";
-  notice.innerHTML=due.join("<br>");
+  notice.textContent=due.join(" ");
   document.getElementById("homePage").prepend(notice);
  }else{
   document.title="Миски 🐾";
-  const old=document.getElementById("dueNotice");
   if(old)old.remove();
  }
 }
+
+function urlBase64ToUint8Array(value){
+ const padding="=".repeat((4-value.length%4)%4);
+ const base64=(value+padding).replace(/-/g,"+").replace(/_/g,"/");
+ const raw=atob(base64);
+ return Uint8Array.from(raw,c=>c.charCodeAt(0));
+}
+
+async function enablePush(){
+ const status=document.getElementById("pushStatus");
+ const button=document.getElementById("pushButton");
+
+ try{
+  if(!("serviceWorker" in navigator)||
+     !("PushManager" in window)||
+     !("Notification" in window)){
+   throw new Error("Браузер не поддерживает push-уведомления.");
+  }
+
+  if(!window.isSecureContext){
+   throw new Error("Открой приложение через защищённый HTTPS-адрес.");
+  }
+
+  button.disabled=true;
+  status.textContent="Подключаем уведомления...";
+
+  const registration=await navigator.serviceWorker.register("./sw.js");
+  await navigator.serviceWorker.ready;
+
+  const permission=await Notification.requestPermission();
+  if(permission!=="granted"){
+   throw new Error("Разрешение на уведомления не получено. Проверь настройки iPhone.");
+  }
+
+  let subscription=await registration.pushManager.getSubscription();
+
+  if(!subscription){
+   subscription=await registration.pushManager.subscribe({
+    userVisibleOnly:true,
+    applicationServerKey:urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+   });
+  }
+
+  const sub=subscription.toJSON();
+
+  if(!sub.endpoint||!sub.keys||!sub.keys.p256dh||!sub.keys.auth){
+   throw new Error("Не удалось получить данные подписки устройства.");
+  }
+
+  const response=await fetch(
+   SUPABASE_URL+"/rest/v1/push_subscriptions",
+   {
+    method:"POST",
+    headers:{
+     "Content-Type":"application/json",
+     "apikey":SUPABASE_KEY,
+     "Prefer":"resolution=ignore-duplicates,return=minimal"
+    },
+    body:JSON.stringify({
+     endpoint:sub.endpoint,
+     p256dh:sub.keys.p256dh,
+     auth:sub.keys.auth
+    })
+   }
+  );
+
+  if(!response.ok){
+   const details=await response.text();
+   throw new Error("Supabase: "+details);
+  }
+
+  status.textContent="Устройство подключено! ❤️ Следующий этап — настройка расписания на сервере.";
+  button.textContent="✅ Уведомления подключены";
+  button.disabled=false;
+
+ }catch(error){
+  console.error(error);
+  status.textContent="Не удалось подключить: "+error.message;
+  button.disabled=false;
+ }
+}
+
 loadSettings();
 render();
+
+if("serviceWorker" in navigator){
+ navigator.serviceWorker.register("./sw.js").catch(error=>{
+  console.error("Service Worker:",error);
+ });
+}
+
 setInterval(checkReminders,60000);
 </script>
 </body>
