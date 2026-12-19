@@ -120,7 +120,8 @@ input[type=time]{width:100%;padding:12px;border:1px solid #eadbd7;border-radius:
    <input type="time" id="foodTime" value="20:00">
   </div>
 
-  <button onclick="saveSettings()">Сохранить настройки 💗</button>
+  <button id="saveSettingsButton" onclick="saveSettings()">Сохранить настройки 💗</button>
+  <p id="settingsStatus" class="empty" style="line-height:1.5"></p>
 
   <div style="margin-top:22px">
    <h2>🔔 Push-уведомления</h2>
@@ -136,7 +137,7 @@ input[type=time]{width:100%;padding:12px;border:1px solid #eadbd7;border-radius:
   </div>
 
   <div class="note">
-   💡 Время напоминаний сохраняется на телефоне. Подключение push регистрирует устройство в Supabase. Серверное расписание отправки уведомлений настроим следующим этапом.
+   💡 Настройки времени и часовой пояс сохраняются на сервере. Для push-уведомлений также нужно настроить расписание отправки.
   </div>
  </section>
 </main>
@@ -166,15 +167,84 @@ function todayKey(){
  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
 
+function getTimezone(){
+ return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+}
+
 function getSettings(){
  const defaults={
   waterEnabled:true,waterTime:"09:00",
-  foodEnabled:true,foodTime:"20:00"
+  foodEnabled:true,foodTime:"20:00",
+  timezone:getTimezone()
  };
  try{
   return {...defaults,...JSON.parse(localStorage.getItem(SETTINGS)||"{}")};
  }catch{
   return defaults;
+ }
+}
+
+function saveLocalSettings(s){
+ localStorage.setItem(SETTINGS,JSON.stringify(s));
+}
+
+function supabaseHeaders(extra={}){
+ return {
+  "apikey":SUPABASE_KEY,
+  "Content-Type":"application/json",
+  ...extra
+ };
+}
+
+async function syncSettingsToServer(s){
+ const response=await fetch(
+  SUPABASE_URL+"/rest/v1/reminder_settings?id=eq.1",
+  {
+   method:"PATCH",
+   headers:supabaseHeaders({"Prefer":"return=minimal"}),
+   body:JSON.stringify({
+    water_enabled:s.waterEnabled,
+    water_time:s.waterTime,
+    food_enabled:s.foodEnabled,
+    food_time:s.foodTime,
+    timezone:s.timezone
+   })
+  }
+ );
+
+ if(!response.ok){
+  throw new Error(await response.text());
+ }
+}
+
+async function syncSettingsFromServer(){
+ try{
+  const response=await fetch(
+   SUPABASE_URL+"/rest/v1/reminder_settings?id=eq.1&select=*",
+   {headers:supabaseHeaders()}
+  );
+
+  if(!response.ok){
+   throw new Error(await response.text());
+  }
+
+  const rows=await response.json();
+  if(!rows.length)return;
+
+  const remote=rows[0];
+  const s={
+   waterEnabled:remote.water_enabled,
+   waterTime:String(remote.water_time).slice(0,5),
+   foodEnabled:remote.food_enabled,
+   foodTime:String(remote.food_time).slice(0,5),
+   timezone:remote.timezone || getTimezone()
+  };
+
+  saveLocalSettings(s);
+  loadSettings();
+  renderReminderSummary();
+ }catch(error){
+  console.error("Не удалось загрузить настройки с сервера:",error);
  }
 }
 
@@ -258,17 +328,32 @@ function loadSettings(){
  document.getElementById("foodTime").value=s.foodTime;
 }
 
-function saveSettings(){
+async function saveSettings(){
+ const button=document.getElementById("saveSettingsButton");
+ const status=document.getElementById("settingsStatus");
+
  const s={
   waterEnabled:document.getElementById("waterEnabled").checked,
   waterTime:document.getElementById("waterTime").value,
   foodEnabled:document.getElementById("foodEnabled").checked,
   foodTime:document.getElementById("foodTime").value,
-  timezone:Intl.DateTimeFormat().resolvedOptions().timeZone
+  timezone:getTimezone()
  };
- localStorage.setItem(SETTINGS,JSON.stringify(s));
+
+ saveLocalSettings(s);
  renderReminderSummary();
- alert("Настройки сохранены! 💗");
+ button.disabled=true;
+ status.textContent="Сохраняем настройки на сервере...";
+
+ try{
+  await syncSettingsToServer(s);
+  status.textContent="Настройки сохранены на телефоне и сервере! 💗";
+ }catch(error){
+  console.error(error);
+  status.textContent="Сохранено на телефоне, но сервер вернул ошибку: "+error.message;
+ }finally{
+  button.disabled=false;
+ }
 }
 
 function renderReminderSummary(){
@@ -356,11 +441,9 @@ async function enablePush(){
    SUPABASE_URL+"/rest/v1/push_subscriptions",
    {
     method:"POST",
-    headers:{
-     "Content-Type":"application/json",
-     "apikey":SUPABASE_KEY,
+    headers:supabaseHeaders({
      "Prefer":"resolution=ignore-duplicates,return=minimal"
-    },
+    }),
     body:JSON.stringify({
      endpoint:sub.endpoint,
      p256dh:sub.keys.p256dh,
@@ -374,7 +457,7 @@ async function enablePush(){
    throw new Error("Supabase: "+details);
   }
 
-  status.textContent="Устройство подключено! ❤️ Следующий этап — настройка расписания на сервере.";
+  status.textContent="Устройство подключено! ❤️";
   button.textContent="✅ Уведомления подключены";
   button.disabled=false;
 
@@ -394,6 +477,7 @@ if("serviceWorker" in navigator){
  });
 }
 
+syncSettingsFromServer();
 setInterval(checkReminders,60000);
 </script>
 </body>
