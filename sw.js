@@ -8,7 +8,7 @@ self.addEventListener("push", (event) => {
   if (event.data) {
     try {
       data = { ...data, ...event.data.json() };
-    } catch (error) {
+    } catch {
       data.body = event.data.text();
     }
   }
