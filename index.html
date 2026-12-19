@@ -3,320 +3,271 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fff4f0">
 <title>Миски 🐾</title>
-
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  background: #fff7f3;
-  color: #493b3b;
-  font-family: -apple-system, BlinkMacSystemFont, "Arial", sans-serif;
-}
-
-.app {
-  max-width: 480px;
-  margin: auto;
-  padding: 25px 20px 40px;
-}
-
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.logo {
-  font-size: 25px;
-  font-weight: 800;
-  color: #8d6969;
-}
-
-.cat {
-  font-size: 48px;
-}
-
-.greeting {
-  margin-top: 24px;
-  background: #ffe4df;
-  border-radius: 25px;
-  padding: 23px;
-}
-
-.greeting h1 {
-  font-size: 27px;
-  margin: 0 0 8px;
-}
-
-.greeting p {
-  margin: 0;
-  color: #876e6e;
-  line-height: 1.5;
-}
-
-.date {
-  margin-top: 22px;
-  color: #a58a89;
-  font-size: 14px;
-}
-
-.section-title {
-  font-size: 20px;
-  margin: 25px 0 14px;
-}
-
-.task {
-  background: white;
-  border-radius: 23px;
-  padding: 20px;
-  margin-bottom: 15px;
-  box-shadow: 0 5px 20px #795b5b0b;
-}
-
-.task-top {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-}
-
-.emoji {
-  font-size: 38px;
-}
-
-.task h2 {
-  margin: 0;
-  font-size: 19px;
-}
-
-.task small {
-  color: #a58a89;
-}
-
-.status {
-  margin: 18px 0;
-  color: #9c7777;
-  font-size: 14px;
-}
-
-button {
-  border: none;
-  border-radius: 15px;
-  width: 100%;
-  padding: 15px;
-  background: #f3b5ae;
-  color: #563d3d;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-button.done {
-  background: #dcebdc;
-  color: #507453;
-}
-
-.history {
-  background: white;
-  border-radius: 23px;
-  padding: 20px;
-  margin-top: 25px;
-}
-
-.history h2 {
-  margin-top: 0;
-  font-size: 19px;
-}
-
-.history-item {
-  padding: 12px 0;
-  border-bottom: 1px solid #f4eeee;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.empty {
-  color: #aa9696;
-  font-size: 14px;
-}
-
-.footer {
-  text-align: center;
-  margin-top: 28px;
-  color: #b49b9b;
-  font-size: 13px;
-}
+*{box-sizing:border-box}
+body{margin:0;background:#fff7f3;color:#493b3b;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif}
+.app{max-width:480px;margin:auto;padding:25px 20px 45px}
+.header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:800;color:#8d6969}
+.cat{font-size:45px}
+.greeting{margin-top:22px;background:#ffe4df;border-radius:25px;padding:22px}
+h1{font-size:25px;margin:0 0 8px}
+.greeting p{margin:0;color:#876e6e;line-height:1.5}
+.date{margin-top:22px;color:#a58a89;font-size:14px}
+.section-title{font-size:20px;margin:25px 0 14px}
+.task,.panel{background:white;border-radius:22px;padding:19px;margin-bottom:15px;box-shadow:0 5px 20px #795b5b0b}
+.task-top{display:flex;align-items:center;gap:13px}
+.emoji{font-size:38px}
+.task h2{margin:0 0 4px;font-size:19px}
+.task small{color:#a58a89}
+.status{margin:17px 0;color:#9c7777;font-size:14px}
+button{border:0;border-radius:14px;padding:14px;width:100%;background:#f3b5ae;color:#563d3d;font-size:15px;font-weight:700;cursor:pointer}
+button.done{background:#dcebdc;color:#507453}
+button.undo{background:#f4e9e5;color:#8b6660}
+.tabs{display:flex;gap:9px;margin:24px 0}
+.tabs button{background:#f3e8e4;color:#876e6e;padding:12px 8px}
+.tabs button.active{background:#eeb7ae;color:#573e3e}
+.hidden{display:none!important}
+.history-item{padding:12px 0;border-bottom:1px solid #f4eeee;font-size:14px;line-height:1.5}
+.empty{color:#aa9696;font-size:14px}
+.setting{padding:15px 0;border-bottom:1px solid #f4eeee}
+.setting label{display:block;font-weight:700;margin-bottom:9px}
+.setting small{display:block;color:#a58a89;margin-top:6px}
+input[type=time]{width:100%;padding:12px;border:1px solid #eadbd7;border-radius:12px;background:#fffaf8;font-size:16px;color:#493b3b}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.toggle input{width:22px;height:22px;accent-color:#eaa69d}
+.note{background:#fff1df;padding:13px;border-radius:14px;font-size:13px;line-height:1.5;color:#80634d;margin-top:16px}
+.footer{text-align:center;margin-top:28px;color:#b49b9b;font-size:13px}
 </style>
 </head>
-
 <body>
 <div class="app">
+<header class="header">
+ <div class="logo">🐾 Миски</div>
+ <div class="cat">🐈</div>
+</header>
 
-  <header class="header">
-    <div class="logo">🐾 Миски</div>
-    <div class="cat">🐈</div>
-  </header>
+<section class="greeting">
+ <h1>Привет, хозяин! 💗</h1>
+ <p>Твой пушистый друг рассчитывает на тебя. Давай позаботимся о его мисочках!</p>
+</section>
 
-  <section class="greeting">
-    <h1>Привет, хозяин! 💗</h1>
-    <p>Твой пушистый друг рассчитывает на тебя. Давай позаботимся о его мисочках!</p>
-  </section>
+<div class="date" id="today"></div>
 
-  <div class="date" id="today"></div>
+<nav class="tabs">
+ <button id="homeTab" class="active" onclick="showPage('home')">🏠 Главная</button>
+ <button id="historyTab" onclick="showPage('history')">📖 История</button>
+ <button id="settingsTab" onclick="showPage('settings')">⚙️ Настройки</button>
+</nav>
 
-  <h2 class="section-title">Уход на сегодня ✨</h2>
+<main id="homePage">
+ <h2 class="section-title">Уход на сегодня ✨</h2>
 
-  <section class="task">
-    <div class="task-top">
-      <div class="emoji">💧</div>
-      <div>
-        <h2>Свежая вода</h2>
-        <small>Менять каждый день</small>
-      </div>
-    </div>
-    <div class="status" id="waterStatus"></div>
-    <button id="waterButton" onclick="completeTask('water')">
-      Поменять воду 💦
-    </button>
-  </section>
+ <section class="task">
+  <div class="task-top">
+   <div class="emoji">💧</div>
+   <div><h2>Свежая вода</h2><small>Менять каждый день</small></div>
+  </div>
+  <div class="status" id="waterStatus"></div>
+  <button id="waterButton" onclick="completeTask('water')"></button>
+ </section>
 
-  <section class="task">
-    <div class="task-top">
-      <div class="emoji">🥣</div>
-      <div>
-        <h2>Миска для еды</h2>
-        <small>Мыть каждый день</small>
-      </div>
-    </div>
-    <div class="status" id="foodStatus"></div>
-    <button id="foodButton" onclick="completeTask('food')">
-      Помыть миску 🧼
-    </button>
-  </section>
+ <section class="task">
+  <div class="task-top">
+   <div class="emoji">🥣</div>
+   <div><h2>Миска для еды</h2><small>Мыть каждый день</small></div>
+  </div>
+  <div class="status" id="foodStatus"></div>
+  <button id="foodButton" onclick="completeTask('food')"></button>
+ </section>
 
-  <section class="history">
-    <h2>📖 История ухода</h2>
-    <div id="historyList">
-      <p class="empty">Здесь появятся твои выполненные дела.</p>
-    </div>
-  </section>
+ <div class="panel">
+  <b>🐾 Напоминания</b>
+  <p id="reminderSummary" class="empty"></p>
+  <button onclick="showPage('settings')">Настроить напоминания</button>
+ </div>
+</main>
 
-  <div class="footer">
-    Сделано с любовью к пушистым друзьям ❤️
+<main id="historyPage" class="hidden">
+ <h2 class="section-title">📖 История ухода</h2>
+ <section class="panel" id="historyList"></section>
+</main>
+
+<main id="settingsPage" class="hidden">
+ <h2 class="section-title">⚙️ Настройки</h2>
+ <section class="panel">
+  <h2>💧 Напоминание о воде</h2>
+  <div class="setting toggle">
+   <div><b>Включить напоминание</b></div>
+   <input type="checkbox" id="waterEnabled">
+  </div>
+  <div class="setting">
+   <label for="waterTime">Время замены воды</label>
+   <input type="time" id="waterTime" value="09:00">
   </div>
 
+  <h2 style="margin-top:25px">🥣 Напоминание о мойке</h2>
+  <div class="setting toggle">
+   <div><b>Включить напоминание</b></div>
+   <input type="checkbox" id="foodEnabled">
+  </div>
+  <div class="setting">
+   <label for="foodTime">Время мойки миски</label>
+   <input type="time" id="foodTime" value="20:00">
+  </div>
+
+  <button onclick="saveSettings()">Сохранить настройки 💗</button>
+  <div class="note">
+   💡 В этой версии расписание сохраняется на телефоне. Приложение покажет напоминание при открытии, если установленное время уже наступило. Для уведомлений, которые приходят даже при закрытом приложении, следующим этапом подключим iPhone Web Push.
+  </div>
+ </section>
+</main>
+
+<div class="footer">Сделано с любовью к пушистым друзьям ❤️</div>
 </div>
 
 <script>
-const STORAGE_KEY = "miski_app_data";
+const KEY = "miski_app_data";
+const SETTINGS = "miski_app_settings";
 
-function getData() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-  } catch {
-    return {};
-  }
+function getData(){
+ try{return JSON.parse(localStorage.getItem(KEY))||{}}
+ catch{return {}}
 }
-
-function saveData(data) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+function saveData(data){
+ localStorage.setItem(KEY,JSON.stringify(data));
 }
-
-function todayKey() {
-  const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
+function todayKey(){
+ const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
-
-function completeTask(type) {
-  const data = getData();
-  const today = todayKey();
-
-  if (!data[today]) data[today] = {};
-
-  if (data[today][type]) return;
-
-  data[today][type] = new Date().toISOString();
-  saveData(data);
-  render();
+function getSettings(){
+ try{
+  return JSON.parse(localStorage.getItem(SETTINGS))||{
+   waterEnabled:true,waterTime:"09:00",
+   foodEnabled:true,foodTime:"20:00"
+  };
+ }catch{
+  return {waterEnabled:true,waterTime:"09:00",foodEnabled:true,foodTime:"20:00"};
+ }
 }
-
-function render() {
-  const data = getData();
-  const today = todayKey();
-  const tasks = data[today] || {};
-
-  document.getElementById("today").textContent =
-    new Date().toLocaleDateString("ru-RU", {
-      weekday: "long",
-      day: "numeric",
-      month: "long"
-    });
-
-  updateTask("water", tasks.water, "waterStatus", "waterButton",
-    "Вода уже свежая! Ты молодец ❤️",
-    "Поменять воду 💦");
-
-  updateTask("food", tasks.food, "foodStatus", "foodButton",
-    "Миска чистая! Отличная работа ❤️",
-    "Помыть миску 🧼");
-
-  renderHistory(data);
+function completeTask(type){
+ const data=getData(),today=todayKey();
+ if(!data[today])data[today]={};
+ if(data[today][type])return;
+ data[today][type]=new Date().toISOString();
+ saveData(data);
+ render();
 }
-
-function updateTask(type, completed, statusId, buttonId, message, buttonText) {
-  const status = document.getElementById(statusId);
-  const button = document.getElementById(buttonId);
-
-  if (completed) {
-    status.textContent = message;
-    button.textContent = "✓ Выполнено";
-    button.classList.add("done");
-  } else {
-    status.textContent = "Пока не выполнено";
-    button.textContent = buttonText;
-    button.classList.remove("done");
-  }
+function undoTask(type){
+ const data=getData(),today=todayKey();
+ if(data[today]){
+  delete data[today][type];
+  if(!Object.keys(data[today]).length)delete data[today];
+ }
+ saveData(data);
+ render();
 }
-
-function renderHistory(data) {
-  const list = document.getElementById("historyList");
-
-  const days = Object.keys(data).sort().reverse().slice(0, 30);
-
-  const items = [];
-
-  days.forEach(day => {
-    const date = new Date(day + "T12:00:00").toLocaleDateString("ru-RU", {
-      day: "numeric",
-      month: "long"
-    });
-
-    if (data[day].water) {
-      items.push(`<div class="history-item">
-        💧 ${date} — Вода заменена
-      </div>`);
-    }
-
-    if (data[day].food) {
-      items.push(`<div class="history-item">
-        🥣 ${date} — Миска вымыта
-      </div>`);
-    }
-  });
-
-  list.innerHTML = items.length
-    ? items.join("")
-    : '<p class="empty">Здесь появятся твои выполненные дела.</p>';
+function updateTask(type,completed,statusId,buttonId,doneText,actionText){
+ const status=document.getElementById(statusId);
+ const button=document.getElementById(buttonId);
+ if(completed){
+  status.textContent=doneText;
+  button.textContent="↩ Отменить выполнение";
+  button.className="undo";
+  button.onclick=()=>undoTask(type);
+ }else{
+  status.textContent="Пока не выполнено";
+  button.textContent=actionText;
+  button.className="";
+  button.onclick=()=>completeTask(type);
+ }
 }
-
+function render(){
+ const data=getData(),today=todayKey(),tasks=data[today]||{};
+ document.getElementById("today").textContent=
+ new Date().toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
+ updateTask("water",tasks.water,"waterStatus","waterButton",
+ "Вода уже свежая! Ты молодец ❤️","Поменять воду 💦");
+ updateTask("food",tasks.food,"foodStatus","foodButton",
+ "Миска чистая! Отличная работа ❤️","Помыть миску 🧼");
+ renderHistory(data);
+ renderReminderSummary();
+ checkReminders();
+}
+function renderHistory(data){
+ const list=document.getElementById("historyList");
+ const days=Object.keys(data).sort().reverse().slice(0,60);
+ let items=[];
+ days.forEach(day=>{
+  const date=new Date(day+"T12:00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"});
+  if(data[day].water)items.push(`<div class="history-item">💧 ${date} — Вода заменена</div>`);
+  if(data[day].food)items.push(`<div class="history-item">🥣 ${date} — Миска вымыта</div>`);
+ });
+ list.innerHTML=items.length?items.join(""):'<p class="empty">Пока нет выполненных действий.</p>';
+}
+function showPage(page){
+ ["home","history","settings"].forEach(p=>{
+  document.getElementById(p+"Page").classList.toggle("hidden",p!==page);
+  document.getElementById(p+"Tab").classList.toggle("active",p===page);
+ });
+ if(page==="settings")loadSettings();
+}
+function loadSettings(){
+ const s=getSettings();
+ document.getElementById("waterEnabled").checked=s.waterEnabled;
+ document.getElementById("waterTime").value=s.waterTime;
+ document.getElementById("foodEnabled").checked=s.foodEnabled;
+ document.getElementById("foodTime").value=s.foodTime;
+}
+function saveSettings(){
+ const s={
+  waterEnabled:document.getElementById("waterEnabled").checked,
+  waterTime:document.getElementById("waterTime").value,
+  foodEnabled:document.getElementById("foodEnabled").checked,
+  foodTime:document.getElementById("foodTime").value
+ };
+ localStorage.setItem(SETTINGS,JSON.stringify(s));
+ renderReminderSummary();
+ alert("Настройки сохранены! 💗");
+}
+function renderReminderSummary(){
+ const s=getSettings();
+ const lines=[];
+ if(s.waterEnabled)lines.push("💧 Вода — "+s.waterTime);
+ if(s.foodEnabled)lines.push("🥣 Мойка миски — "+s.foodTime);
+ document.getElementById("reminderSummary").textContent=
+ lines.length?lines.join(" · "):"Напоминания выключены";
+}
+function checkReminders(){
+ const s=getSettings(),data=getData(),today=todayKey();
+ const tasks=data[today]||{};
+ const now=new Date();
+ const current=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+ const due=[];
+ if(s.waterEnabled&&!tasks.water&&current>=s.waterTime)due.push("💧 Пора поменять воду!");
+ if(s.foodEnabled&&!tasks.food&&current>=s.foodTime)due.push("🥣 Пора помыть миску!");
+ if(due.length){
+  document.title="Пора позаботиться о мисках 🐾";
+  const old=document.getElementById("dueNotice");
+  if(old)old.remove();
+  const notice=document.createElement("div");
+  notice.id="dueNotice";
+  notice.className="note";
+  notice.innerHTML=due.join("<br>");
+  document.getElementById("homePage").prepend(notice);
+ }else{
+  document.title="Миски 🐾";
+  const old=document.getElementById("dueNotice");
+  if(old)old.remove();
+ }
+}
+loadSettings();
 render();
+setInterval(checkReminders,60000);
 </script>
 </body>
 </html>
